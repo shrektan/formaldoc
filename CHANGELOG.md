@@ -3,13 +3,14 @@
 ## [1.21.0] — 2026-12-02
 
 ### Added
-- Bilingual static SEO entry points (`dist/index.html`, `dist/en.html`, `dist/cn.html`) generated at build time via Vite, aligning `<html lang>`, metadata, `canonical`, and symmetric `hreflang` (`en`, `zh-CN`, `x-default`) across `/` and `/cn`
+- Bilingual static SEO entry points (`dist/index.html`, `dist/en.html`, `dist/cn.html`) injected at build time from `index.html`, aligning `<html lang>`, metadata, `canonical`, and symmetric `hreflang` (`zh-CN` at `/`, `en` & `x-default` at `/en`, `/cn` alias canonicalized to `/`)
 - Structured JSON-LD `@graph` (`WebApplication` + `FAQPage`) matching visible page content 1:1
-- `public/sitemap.xml`, `Sitemap:` entry in `public/robots.txt`, and 1200×630 Open Graph / Twitter social cards (`public/og-en.png`, `public/og-cn.png`)
-- Below-the-fold `<SeoGuide />` section highlighting native editable Word equations (LaTeX → OMML), GB/T 9704-2012 & 8 template specs, Markdown/math syntax details, FAQ accordion, and CLI/npm/GitHub links
+- Build-emitted `sitemap.xml`, `Sitemap:` entry in `public/robots.txt`, and 1200×630 Open Graph / Twitter social cards (`public/og-en.png`, `public/og-cn.png`)
+- Below-the-fold `<SeoGuide />` section (rendered both at build time via `renderToStaticMarkup` and in React) highlighting native editable Word equations (LaTeX → OMML), GB/T 9704-2012 & 8 template specs derived from `TEMPLATES`, Markdown/math syntax details, FAQ accordion, and CLI/npm/GitHub links
 
 ### Changed
-- `LanguageSwitch` and footer language switcher now use semantic `<a href="/cn">` / `<a href="/en">` links with SPA click interception while keeping `document.documentElement.lang`, `document.title`, and meta description synced
+- Initial language resolves strictly from URL path (`/en` → English, `/` and `/cn` → Chinese) so client DOM always matches static HTML, JSON-LD, and canonical tags
+- `LanguageSwitch` and footer language switcher share `<LanguageLink>` (`<a href="/">` / `<a href="/en">`) with SPA click interception while keeping `document.documentElement.lang`, `document.title`, and meta description synced
 
 ### Deployment Notes
 **Data impact**: None

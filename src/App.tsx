@@ -1,4 +1,4 @@
-import { useState, useCallback, useMemo, type MouseEvent } from 'react';
+import { useState, useCallback, useMemo, type MouseEvent, type ReactNode } from 'react';
 import { Analytics } from '@vercel/analytics/react';
 import { StyleDrawer } from './components/StyleSettings';
 import { TemplateStrip } from './components/TemplateStrip';
@@ -13,8 +13,8 @@ import { useLanguage } from './hooks/useTranslation';
 import { useDocxGenerator, extractTitle, sanitizeFilename } from './hooks/useDocxGenerator';
 import { htmlToMarkdown } from './lib/html-to-markdown';
 import { unescapeLatex } from './lib/math/latex-to-docx';
-import { detectInitialLanguage } from './lib/language-detection';
-import { FEEDBACK_URL, GITHUB_URL, NPM_URL } from './seo/content';
+import { FEEDBACK_URL, GITHUB_URL, NPM_URL, SEO_META } from './seo/content';
+import { GitHubIcon } from './seo/StaticPageShell';
 import { examples } from './i18n';
 import type { Language } from './i18n';
 import type { TemplateName } from './types/styles';
@@ -26,6 +26,11 @@ const PASTE_MODE_STORAGE_KEY = 'formaldoc.pasteMode';
 
 const isPlainLeftClick = (event: MouseEvent<HTMLAnchorElement>): boolean =>
   !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey && event.button === 0;
+
+function resolveLanguageFromPath(): Language {
+  const path = window.location.pathname.replace(/\/+$/, '');
+  return path === '/en' ? 'en' : 'cn';
+}
 
 const isPasteMode = (value: string): value is PasteMode => value === 'auto' || value === 'plain';
 
@@ -51,37 +56,58 @@ const savePasteMode = (mode: PasteMode) => {
   }
 };
 
-function LanguageSwitch() {
+function LanguageLink({
+  targetLanguage,
+  className,
+  ariaCurrent,
+  children,
+}: {
+  targetLanguage: Language;
+  className: string;
+  ariaCurrent?: 'page';
+  children: ReactNode;
+}) {
   const { language, setLanguage } = useLanguage();
+  const meta = SEO_META[targetLanguage];
 
-  const handleSwitch = (event: MouseEvent<HTMLAnchorElement>, targetLang: Language) => {
-    if (!isPlainLeftClick(event)) return;
-    event.preventDefault();
-    if (language !== targetLang) {
-      setLanguage(targetLang);
-    }
-  };
+  return (
+    <a
+      href={meta.canonicalPath}
+      hrefLang={meta.htmlLang}
+      className={className}
+      aria-current={ariaCurrent}
+      onClick={(event) => {
+        if (!isPlainLeftClick(event)) return;
+        event.preventDefault();
+        if (language !== targetLanguage) {
+          setLanguage(targetLanguage);
+        }
+      }}
+    >
+      {children}
+    </a>
+  );
+}
+
+function LanguageSwitch() {
+  const { language } = useLanguage();
 
   return (
     <nav className="language-switch" aria-label={language === 'cn' ? '语言切换' : 'Language'}>
-      <a
-        href="/cn"
-        hrefLang="zh-CN"
+      <LanguageLink
+        targetLanguage="cn"
         className={`lang-btn ${language === 'cn' ? 'active' : ''}`}
-        aria-current={language === 'cn' ? 'page' : undefined}
-        onClick={(e) => handleSwitch(e, 'cn')}
+        ariaCurrent={language === 'cn' ? 'page' : undefined}
       >
         中文
-      </a>
-      <a
-        href="/en"
-        hrefLang="en"
+      </LanguageLink>
+      <LanguageLink
+        targetLanguage="en"
         className={`lang-btn ${language === 'en' ? 'active' : ''}`}
-        aria-current={language === 'en' ? 'page' : undefined}
-        onClick={(e) => handleSwitch(e, 'en')}
+        ariaCurrent={language === 'en' ? 'page' : undefined}
       >
         EN
-      </a>
+      </LanguageLink>
     </nav>
   );
 }
@@ -101,7 +127,7 @@ function AppContent() {
   const [pasteMode, setPasteMode] = useState<PasteMode>(loadPasteMode);
   const [titleLevel, setTitleLevel] = useState(1);
   const { styles, currentTemplate, template, setTemplate } = useStyles();
-  const { language, setLanguage, t } = useLanguage();
+  const { language, t } = useLanguage();
   const { generate, isGenerating, error } = useDocxGenerator();
 
   // Auto-detect filename from markdown title
@@ -279,8 +305,6 @@ function AppContent() {
   };
 
   const altLanguage: Language = language === 'cn' ? 'en' : 'cn';
-  const altLangPath = `/${altLanguage}`;
-  const altLangHrefLang = altLanguage === 'cn' ? 'zh-CN' : 'en';
 
   return (
     <div className="app-simple">
@@ -306,15 +330,7 @@ function AppContent() {
                 title="GitHub"
                 aria-label="FormalDoc on GitHub"
               >
-                <svg
-                  viewBox="0 0 24 24"
-                  width="24"
-                  height="24"
-                  fill="currentColor"
-                  aria-hidden="true"
-                >
-                  <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z" />
-                </svg>
+                <GitHubIcon />
               </a>
               <LanguageSwitch />
             </div>
@@ -517,18 +533,9 @@ function AppContent() {
         <a className="footer-link" href={NPM_URL} target="_blank" rel="noopener noreferrer">
           {t.footer.npm}
         </a>
-        <a
-          className="footer-link"
-          href={altLangPath}
-          hrefLang={altLangHrefLang}
-          onClick={(e) => {
-            if (!isPlainLeftClick(e)) return;
-            e.preventDefault();
-            setLanguage(altLanguage);
-          }}
-        >
+        <LanguageLink targetLanguage={altLanguage} className="footer-link">
           {t.footer.switchLanguage}
-        </a>
+        </LanguageLink>
         <p className="version">v{__APP_VERSION__}</p>
       </footer>
 
@@ -577,8 +584,8 @@ function AppWithLanguage({
 }
 
 function App() {
-  // Detect language synchronously before rendering
-  const [language, setLanguage] = useState<Language>(() => detectInitialLanguage());
+  // Resolve initial language strictly from URL path to match static HTML & canonical URLs
+  const [language, setLanguage] = useState<Language>(() => resolveLanguageFromPath());
 
   return (
     // Key forces StyleProvider to remount and reload settings when language changes

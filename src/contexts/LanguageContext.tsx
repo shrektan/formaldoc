@@ -11,7 +11,7 @@ const STORAGE_KEY = 'formaldoc-language';
  */
 function updateUrlPath(lang: Language): void {
   const { search, hash } = window.location;
-  window.history.replaceState({}, '', `/${lang}${search}${hash}`);
+  window.history.replaceState({}, '', `${SEO_META[lang].canonicalPath}${search}${hash}`);
 }
 
 /**
