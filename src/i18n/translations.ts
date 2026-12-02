@@ -53,6 +53,9 @@ export interface Translations {
   footer: {
     tagline: string;
     feedback: string;
+    github: string;
+    npm: string;
+    switchLanguage: string;
   };
   templateGallery: {
     title: string;
@@ -106,8 +109,9 @@ export interface Translations {
 export const translations: Record<Language, Translations> = {
   cn: {
     header: {
-      title: 'AI文字一键转Word',
-      tagline: '粘贴豆包、ChatGPT等AI回复，自动生成规范Word文档',
+      title: 'AI 与 Markdown 转 Word',
+      tagline:
+        '粘贴 DeepSeek、豆包、ChatGPT 等回复，一键生成规范 Word（支持原生公式与 GB/T 9704 公文）',
       tip: '小技巧：对AI说："请用Markdown格式回复，并把内容放在Markdown代码块中"，识别更准确',
     },
     input: {
@@ -170,6 +174,9 @@ $$\\frac{a}{b}$$（独立公式）`,
     footer: {
       tagline: '无需登录 · 无需安装 · 可离线使用 · 数据不上传',
       feedback: '反馈/评价',
+      github: 'GitHub',
+      npm: 'npm 包',
+      switchLanguage: 'English',
     },
     templateGallery: {
       title: '选择模板',
@@ -221,8 +228,9 @@ $$\\frac{a}{b}$$（独立公式）`,
   },
   en: {
     header: {
-      title: 'AI to Word Converter',
-      tagline: 'Paste ChatGPT, Claude responses → formatted Word document',
+      title: 'Markdown & AI to Word',
+      tagline:
+        'Convert ChatGPT, Claude & Markdown into formatted .docx with native editable equations',
       tip: 'Pro tip: Tell AI: "Please reply in Markdown and wrap the content in a Markdown code block."',
     },
     input: {
@@ -285,6 +293,9 @@ $$\\frac{a}{b}$$ (block formula)`,
     footer: {
       tagline: 'No login · No install · Works offline · Data stays local',
       feedback: 'Feedback',
+      github: 'GitHub',
+      npm: 'npm',
+      switchLanguage: '中文版',
     },
     templateGallery: {
       title: 'Choose Template',
