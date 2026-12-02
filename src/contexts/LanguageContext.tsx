@@ -1,6 +1,7 @@
 import { useState, useCallback, useEffect, type ReactNode } from 'react';
 import type { Language } from '../i18n';
 import { translations } from '../i18n';
+import { SEO_META } from '../seo/content';
 import { LanguageContext } from './language-context';
 
 const STORAGE_KEY = 'formaldoc-language';
@@ -40,6 +41,14 @@ export function LanguageProvider({
   // Save to localStorage whenever language changes
   useEffect(() => {
     saveLanguage(language);
+  }, [language]);
+
+  // Sync document lang, title, and meta description without mutating canonical URL
+  useEffect(() => {
+    const meta = SEO_META[language];
+    document.documentElement.lang = meta.htmlLang;
+    document.title = meta.title;
+    document.querySelector('meta[name="description"]')?.setAttribute('content', meta.description);
   }, [language]);
 
   // Notify parent when language changes
