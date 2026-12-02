@@ -498,3 +498,49 @@ export const SEO_GUIDE: Record<Language, SeoGuideContent> = {
     ],
   },
 };
+
+export function buildJsonLd(lang: Language, version: string): Record<string, unknown> {
+  const meta = SEO_META[lang];
+  const guide = SEO_GUIDE[lang];
+  const canonicalUrl = `${SITE_URL}${meta.canonicalPath}`;
+
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'WebApplication',
+        '@id': `${canonicalUrl}#app`,
+        name: 'FormalDoc',
+        url: canonicalUrl,
+        description: meta.description,
+        applicationCategory: 'UtilitiesApplication',
+        operatingSystem: 'Any',
+        browserRequirements: 'Requires JavaScript',
+        softwareVersion: version,
+        inLanguage: meta.htmlLang,
+        isAccessibleForFree: true,
+        license: 'https://opensource.org/licenses/Apache-2.0',
+        codeRepository: GITHUB_URL,
+        offers: {
+          '@type': 'Offer',
+          price: '0',
+          priceCurrency: meta.priceCurrency,
+        },
+        featureList: guide.featureList,
+      },
+      {
+        '@type': 'FAQPage',
+        '@id': `${canonicalUrl}#faq`,
+        inLanguage: meta.htmlLang,
+        mainEntity: guide.faqs.map((faq) => ({
+          '@type': 'Question',
+          name: faq.question,
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: faq.answer,
+          },
+        })),
+      },
+    ],
+  };
+}

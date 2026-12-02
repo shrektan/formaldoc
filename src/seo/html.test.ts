@@ -112,6 +112,8 @@ describe('SEO HTML generation', () => {
       expect(html).toContain('OMML');
       expect(html).toContain('GB/T 9704');
       expect(html).toContain('仿宋');
+      expect(html).toContain('$...$ / $$...$$');
+      expect(html).toContain('（$$...$$）');
 
       const jsonLdMatch = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
       expect(jsonLdMatch).not.toBeNull();
@@ -146,6 +148,8 @@ describe('SEO HTML generation', () => {
       expect(html).toContain(`<meta property="og:image" content="${SITE_URL}/og-en.png" />`);
       expect(html).toContain('<meta name="twitter:card" content="summary_large_image" />');
       expect(html).toContain(`<meta name="twitter:image" content="${SITE_URL}/og-en.png" />`);
+      expect(html).toContain('$...$ &amp; $$...$$');
+      expect(html).toContain('($$...$$)');
     });
 
     it('supports dev mode injection without static root content', () => {

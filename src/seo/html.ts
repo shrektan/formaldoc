@@ -1,8 +1,10 @@
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import type { Language } from '../i18n/translations';
-import { SEO_GUIDE, SEO_META, SITE_URL } from './content';
+import { buildJsonLd, SEO_META, SITE_URL } from './content';
 import { StaticPageShell } from './StaticPageShell';
+
+export { buildJsonLd };
 
 export type StaticPageVariant = 'root' | 'en' | 'cn';
 
@@ -29,52 +31,6 @@ export function serializeJsonLd(data: unknown): string {
 
 export function resolvePageLanguage(page: StaticPageVariant): Language {
   return page === 'en' ? 'en' : 'cn';
-}
-
-export function buildJsonLd(lang: Language, version: string): Record<string, unknown> {
-  const meta = SEO_META[lang];
-  const guide = SEO_GUIDE[lang];
-  const canonicalUrl = `${SITE_URL}${meta.canonicalPath}`;
-
-  return {
-    '@context': 'https://schema.org',
-    '@graph': [
-      {
-        '@type': 'WebApplication',
-        '@id': `${canonicalUrl}#app`,
-        name: 'FormalDoc',
-        url: canonicalUrl,
-        description: meta.description,
-        applicationCategory: 'UtilitiesApplication',
-        operatingSystem: 'Any',
-        browserRequirements: 'Requires JavaScript',
-        softwareVersion: version,
-        inLanguage: meta.htmlLang,
-        isAccessibleForFree: true,
-        license: 'https://opensource.org/licenses/Apache-2.0',
-        codeRepository: 'https://github.com/shrektan/formaldoc',
-        offers: {
-          '@type': 'Offer',
-          price: '0',
-          priceCurrency: meta.priceCurrency,
-        },
-        featureList: guide.featureList,
-      },
-      {
-        '@type': 'FAQPage',
-        '@id': `${canonicalUrl}#faq`,
-        inLanguage: meta.htmlLang,
-        mainEntity: guide.faqs.map((faq) => ({
-          '@type': 'Question',
-          name: faq.question,
-          acceptedAnswer: {
-            '@type': 'Answer',
-            text: faq.answer,
-          },
-        })),
-      },
-    ],
-  };
 }
 
 export function renderSeoHead(page: StaticPageVariant, version: string): string {
@@ -147,9 +103,9 @@ export function injectSeoIntoHtml(
   const rootHtml = includeStaticRoot ? renderStaticRootHtml(lang, version) : '';
 
   return templateHtml
-    .replace(PLACEHOLDER_LANG, meta.htmlLang)
-    .replace(PLACEHOLDER_HEAD, headHtml)
-    .replace(PLACEHOLDER_ROOT, rootHtml);
+    .replace(PLACEHOLDER_LANG, () => meta.htmlLang)
+    .replace(PLACEHOLDER_HEAD, () => headHtml)
+    .replace(PLACEHOLDER_ROOT, () => rootHtml);
 }
 
 export function renderSitemapXml(): string {
